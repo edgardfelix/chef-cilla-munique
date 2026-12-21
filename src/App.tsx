@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import styled, { createGlobalStyle, keyframes } from 'styled-components';
-import { media } from './data/media';
+import heroImg from './data/img/hero';
+import peruImg from './data/img/peru';
+
+const imgLoaders = import.meta.glob<{ default: string }>('./data/img/*.ts');
+const imgOrder = ['bolo_natal','combo','feijoada','kit_festa','salgados','brigadeiros','marmitas','panetone','combo_camarao','priscila','cha_revelacao','bolo_infantil','bolo_rosa','van','bolo_pote','cenoura','bolo_verde'];
 
 const WA = '491737626848';
 const waLink = (msg: string) => `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
@@ -26,13 +30,14 @@ function useReveal() {
     const els = document.querySelectorAll('.rv');
     const io = new IntersectionObserver(
       (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }),
-      { threshold: 0.12 },
+      { threshold: 0.05, rootMargin: '0px 0px 15% 0px' },
     );
     els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const fail = setTimeout(() => els.forEach((el) => el.classList.add('on')), 1800);
+    return () => { io.disconnect(); clearTimeout(fail); };
   }, []);
 }
-const Rv = styled.div<{ $d?: number }>`
+const Rv = styled.div.attrs({ className: 'rv' })<{ $d?: number }>`
   opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.22,1,.36,1) ${(p) => p.$d || 0}s,transform .8s cubic-bezier(.22,1,.36,1) ${(p) => p.$d || 0}s;
   &.on{opacity:1;transform:none}
 `;
@@ -103,7 +108,7 @@ const Split = styled.div`
   @media(min-width:920px){grid-template-columns:1.05fr .95fr;gap:56px}
 `;
 const Photo = styled.figure<{ $ratio?: string }>`
-  position:relative;border-radius:26px;overflow:hidden;box-shadow:0 30px 60px rgba(30,45,28,.28);aspect-ratio:${(p) => p.$ratio || '4/4.4'};
+  position:relative;border-radius:26px;overflow:hidden;background:#e9dcbc;box-shadow:0 30px 60px rgba(30,45,28,.28);aspect-ratio:${(p) => p.$ratio || '4/4.4'};
   img{width:100%;height:100%;object-fit:cover;animation:${breathe} 12s ease-in-out infinite}
   &::after{content:'';position:absolute;top:0;bottom:0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,246,220,.35),transparent);animation:${shine} 5.5s ease-in-out infinite}
   figcaption{position:absolute;left:14px;bottom:14px;right:14px;background:rgba(22,40,28,.62);backdrop-filter:blur(12px);border:1px solid rgba(247,240,225,.3);color:#f7efdb;border-radius:16px;padding:13px 16px;font-size:14px;line-height:1.45}
@@ -124,7 +129,7 @@ const Card = styled.article`
   background:#fffaf0;border:1px solid #e7d9ba;border-radius:24px;overflow:hidden;
   box-shadow:0 16px 36px rgba(90,70,30,.12);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s;
   &:hover{transform:translateY(-6px) rotate(-.3deg);box-shadow:0 28px 50px rgba(90,70,30,.2)}
-  .ph{position:relative;aspect-ratio:4/3.1;overflow:hidden}
+  .ph{position:relative;aspect-ratio:4/3.1;overflow:hidden;background:#e9dcbc}
   .ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.22,1,.36,1)}
   &:hover .ph img{transform:scale(1.07)}
   .ph::after{content:'';position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,246,220,.4),transparent);transform:translateX(-140%) skewX(-18deg)}
@@ -150,7 +155,7 @@ const Steps = styled.div`
 const Gallery = styled.div`
   display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:40px;
   @media(min-width:860px){grid-template-columns:repeat(4,1fr)}
-  figure{border-radius:18px;overflow:hidden;aspect-ratio:1/1.15;position:relative}
+  figure{border-radius:18px;overflow:hidden;aspect-ratio:1/1.15;position:relative;background:#e9dcbc}
   img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.22,1,.36,1)}
   figure:hover img{transform:scale(1.08)}
   figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(18,32,22,.85));color:#f7efdb;font-size:12.5px;font-weight:600}
@@ -196,15 +201,15 @@ const FloatBadge = styled.div`
 
 type Item = { id: string; nome: string; desc: string; img: string; tag: string };
 const itens: Item[] = [
-  { id: 'peru', nome: 'Peru natalino com acompanhamentos', desc: 'O famoso peru da Chef Cilla, assado ao molho de champanhe com mostarda, com acompanhamentos de ceia brasileira.', img: media.peru, tag: 'Assinatura da casa' },
-  { id: 'bolo', nome: 'Bolos artesanais personalizados', desc: 'Bolos de festa e de Natal com recheios cremosos e decoração feita sob medida para o seu tema.', img: media.bolo_natal, tag: 'Pastelaria artesanal' },
-  { id: 'panetone', nome: 'Panetone artesanal', desc: 'Panetone caseiro com cobertura de chocolate, em caixa presenteável com laço dourado.', img: media.panetone, tag: 'Edição de Natal' },
-  { id: 'combo', nome: 'Combo Caseiro, 5 marmitas', desc: 'Toda terça é dia de Combo Caseiro: cinco marmitas preparadas no dia, com cardápio variado da semana.', img: media.combo, tag: 'Toda terça' },
-  { id: 'feijoada', nome: 'Feijoada completa', desc: 'Feijoada com arroz branco, couve refogada, farofa, vinagrete, laranja e torresmo crocante, por encomenda.', img: media.feijoada, tag: 'Por encomenda' },
-  { id: 'kit', nome: 'Kit festa completo', desc: 'Bolo personalizado, docinhos e salgados brasileiros para a sua festa, tudo da mesma cozinha.', img: media.kit_festa, tag: 'Festas' },
-  { id: 'salgados', nome: 'Salgados para eventos', desc: 'Coxinha, empadinha, kibe e outros salgados brasileiros em bandejas prontas para o seu evento.', img: media.salgados, tag: 'Eventos' },
-  { id: 'brigadeiros', nome: 'Brigadeiros e docinhos', desc: 'Brigadeiros e docinhos de festa em caixa de presente, com o capricho da pastelaria artesanal.', img: media.brigadeiros, tag: 'Doces' },
-  { id: 'marmitas', nome: 'Marmitas personalizadas', desc: 'Marmitas montadas do seu jeito, com comida de verdade para a semana inteira.', img: media.marmitas, tag: 'Semana organizada' },
+  { id: 'peru', nome: 'Peru natalino com acompanhamentos', desc: 'O famoso peru da Chef Cilla, assado ao molho de champanhe com mostarda, com acompanhamentos de ceia brasileira.', img: 'peru', tag: 'Assinatura da casa' },
+  { id: 'bolo', nome: 'Bolos artesanais personalizados', desc: 'Bolos de festa e de Natal com recheios cremosos e decoração feita sob medida para o seu tema.', img: 'bolo_natal', tag: 'Pastelaria artesanal' },
+  { id: 'panetone', nome: 'Panetone artesanal', desc: 'Panetone caseiro com cobertura de chocolate, em caixa presenteável com laço dourado.', img: 'panetone', tag: 'Edição de Natal' },
+  { id: 'combo', nome: 'Combo Caseiro, 5 marmitas', desc: 'Toda terça é dia de Combo Caseiro: cinco marmitas preparadas no dia, com cardápio variado da semana.', img: 'combo', tag: 'Toda terça' },
+  { id: 'feijoada', nome: 'Feijoada completa', desc: 'Feijoada com arroz branco, couve refogada, farofa, vinagrete, laranja e torresmo crocante, por encomenda.', img: 'feijoada', tag: 'Por encomenda' },
+  { id: 'kit', nome: 'Kit festa completo', desc: 'Bolo personalizado, docinhos e salgados brasileiros para a sua festa, tudo da mesma cozinha.', img: 'kit_festa', tag: 'Festas' },
+  { id: 'salgados', nome: 'Salgados para eventos', desc: 'Coxinha, empadinha, kibe e outros salgados brasileiros em bandejas prontas para o seu evento.', img: 'salgados', tag: 'Eventos' },
+  { id: 'brigadeiros', nome: 'Brigadeiros e docinhos', desc: 'Brigadeiros e docinhos de festa em caixa de presente, com o capricho da pastelaria artesanal.', img: 'brigadeiros', tag: 'Doces' },
+  { id: 'marmitas', nome: 'Marmitas personalizadas', desc: 'Marmitas montadas do seu jeito, com comida de verdade para a semana inteira.', img: 'marmitas', tag: 'Semana organizada' },
 ];
 const ceia = [
   ['O famoso peru da Chef Cilla', 'molho de champanhe com mostarda'],
@@ -224,6 +229,21 @@ const ceia = [
 export default function App() {
   const [loading, setLoading] = useState(true);
   const [cart, setCart] = useState<string[]>([]);
+  const [imgs, setImgs] = useState<Record<string, string>>({ peru: peruImg });
+  useEffect(() => {
+    let alive = true;
+    const timer = setTimeout(async () => {
+      for (const key of imgOrder) {
+        if (!alive) return;
+        try {
+          const mod = await imgLoaders[`./data/img/${key}.ts`]();
+          if (alive) setImgs((s) => ({ ...s, [key]: mod.default }));
+        } catch { /* imagem opcional */ }
+        await new Promise((r) => setTimeout(r, 40));
+      }
+    }, 200);
+    return () => { alive = false; clearTimeout(timer); };
+  }, []);
   const topRef = useRef<HTMLDivElement>(null);
   useReveal();
   useEffect(() => { const t = setTimeout(() => setLoading(false), 900); return () => clearTimeout(t); }, []);
@@ -246,7 +266,7 @@ export default function App() {
       </Top>
 
       <Hero id="inicio">
-        <div className="bg"><img src={media.hero} alt="Peru natalino dourado da Chef Cilla com fatias de laranja, prato assinatura da ceia brasileira em Munique" /></div>
+        <div className="bg"><img src={heroImg} fetchPriority="high" decoding="async" alt="Peru natalino dourado da Chef Cilla com fatias de laranja, prato assinatura da ceia brasileira em Munique" /></div>
         <div className="veil" />
         <FloatBadge><b>O famoso peru</b>assado ao molho de champanhe com mostarda</FloatBadge>
         <div className="inner">
@@ -274,7 +294,7 @@ export default function App() {
       <Section id="ceia">
         <div className="wrap"><Split>
           <Rv><Photo>
-            <img src={media.peru} alt="Peru natalino inteiro com laço dourado e laranjas, da ceia de Natal brasileira da Chef Cilla" loading="lazy" />
+            <img src={peruImg} decoding="async" alt="Peru natalino inteiro com laço dourado e laranjas, da ceia de Natal brasileira da Chef Cilla" />
             <figcaption><b>Peru natalino com acompanhamentos.</b> O prato que virou assinatura da casa nas ceias de Munique.</figcaption>
           </Photo></Rv>
           <Rv $d={0.12}>
@@ -302,7 +322,7 @@ export default function App() {
             {itens.map((i, idx) => (
               <Rv key={i.id} $d={(idx % 3) * 0.1}>
                 <Card>
-                  <div className="ph"><img src={i.img} alt={i.nome} loading="lazy" /><span className="tag">{i.tag}</span></div>
+                  <div className="ph">{imgs[i.img] && <img src={imgs[i.img]} alt={i.nome} decoding="async" />}<span className="tag">{i.tag}</span></div>
                   <div className="bd">
                     <h3>{i.nome}</h3><p>{i.desc}</p>
                     <div className="row">
@@ -330,7 +350,7 @@ export default function App() {
             </div>
           </Rv>
           <Rv $d={0.12}><Photo $ratio="4/3.6">
-            <img src={media.combo_camarao} alt="Marmita de camarão em molho cremoso com massa do Combo Caseiro da Chef Cilla" loading="lazy" />
+            {imgs.combo_camarao && <img src={imgs.combo_camarao} alt="Marmita de camarão em molho cremoso com massa do Combo Caseiro da Chef Cilla" decoding="async" />}
             <figcaption><b>Preparado no dia.</b> Cardápio variado toda semana, direto da cozinha da Chef Cilla.</figcaption>
           </Photo></Rv>
         </Split></div>
@@ -339,7 +359,7 @@ export default function App() {
       <Section id="sobre">
         <div className="wrap"><Split>
           <Rv><Photo $ratio="4/4.6">
-            <img src={media.priscila} alt="Priscila Ghessi, a Chef Cilla, de dolmã branca na cozinha em Munique" loading="lazy" />
+            {imgs.priscila && <img src={imgs.priscila} alt="Priscila Ghessi, a Chef Cilla, de dolmã branca na cozinha em Munique" decoding="async" />}
             <figcaption><b>Priscila Ghessi, a Chef Cilla.</b> Gastronomia e pastelaria artesanal, com um gesto de amor em cada prato.</figcaption>
           </Photo></Rv>
           <Rv $d={0.12}>
@@ -365,16 +385,16 @@ export default function App() {
           </Rv>
           <Gallery>
             {[
-              [media.cha_revelacao, 'Buffet de chá revelação'],
-              [media.bolo_infantil, 'Bolo personalizado infantil'],
-              [media.bolo_rosa, 'Bolo, docinhos e salgados'],
-              [media.van, 'Estrutura própria de entrega'],
-              [media.bolo_pote, 'Bolo de pote ninho com morango'],
-              [media.cenoura, 'Bolo de cenoura com chocolate'],
-              [media.bolo_verde, 'Bolo de Natal artesanal'],
-              [media.marmitas, 'Marmitas personalizadas'],
+              [imgs.cha_revelacao, 'Buffet de chá revelação'],
+              [imgs.bolo_infantil, 'Bolo personalizado infantil'],
+              [imgs.bolo_rosa, 'Bolo, docinhos e salgados'],
+              [imgs.van, 'Estrutura própria de entrega'],
+              [imgs.bolo_pote, 'Bolo de pote ninho com morango'],
+              [imgs.cenoura, 'Bolo de cenoura com chocolate'],
+              [imgs.bolo_verde, 'Bolo de Natal artesanal'],
+              [imgs.marmitas, 'Marmitas personalizadas'],
             ].map(([src, alt]) => (
-              <Rv key={alt}><figure><img src={src} alt={alt} loading="lazy" /><figcaption>{alt}</figcaption></figure></Rv>
+              <Rv key={alt}><figure>{src && <img src={src} alt={alt} decoding="async" />}<figcaption>{alt}</figcaption></figure></Rv>
             ))}
           </Gallery>
         </div>
@@ -411,7 +431,7 @@ export default function App() {
       </Section>
 
       <Final>
-        <img className="bg" src={media.bolo_natal} alt="" loading="lazy" />
+        {imgs.bolo_natal && <img className="bg" src={imgs.bolo_natal} alt="" decoding="async" />}
         <div className="veil" />
         <div className="in">
           <Rv>
